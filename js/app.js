@@ -1,56 +1,90 @@
 (function() {
   "use strict";
-  var O = chr(60), C = chr(62);
+
   function $(s) { return document.querySelector(s); }
-  var qrText = $("#qrText");
-  var fgColor = $("#fgColor");
-  var bgColor = $("#bgColor");
-  var qrSize = $("#qrSize");
-  var logoInput = $("#logoInput");
-  var removeLogoBtn = $("#removeLogoBtn");
-  var qrCanvas = $("#qrCanvas");
-  var fgColorVal = $("#fgColorVal");
-  var bgColorVal = $("#bgColorVal");
-  var sizeVal = $("#sizeVal");
-  var downloadPngBtn = $("#downloadPngBtn");
-  var downloadSvgBtn = $("#downloadSvgBtn");
+
+  var qrText, fgColor, bgColor, qrSize, logoInput, removeLogoBtn, qrCanvas;
+  var fgColorVal, bgColorVal, sizeVal, downloadPngBtn, downloadSvgBtn;
   var logoImage = null;
+
   function init() {
-    qrText.oninput = renderQR;
-    fgColor.oninput = function() { fgColorVal.textContent = fgColor.value; renderQR(); };
-    bgColor.oninput = function() { bgColorVal.textContent = bgColor.value; renderQR(); };
-    qrSize.oninput = function() { sizeVal.textContent = qrSize.value; renderQR(); };
-    logoInput.onchange = function() {
-      var file = logoInput.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var img = new Image();
-        img.onload = function() { logoImage = img; removeLogoBtn.hidden = false; renderQR(); };
-        img.src = e.target.result;
+    qrText = $("#qrText");
+    fgColor = $("#fgColor");
+    bgColor = $("#bgColor");
+    qrSize = $("#qrSize");
+    logoInput = $("#logoInput");
+    removeLogoBtn = $("#removeLogoBtn");
+    qrCanvas = $("#qrCanvas");
+    fgColorVal = $("#fgColorVal");
+    bgColorVal = $("#bgColorVal");
+    sizeVal = $("#sizeVal");
+    downloadPngBtn = $("#downloadPngBtn");
+    downloadSvgBtn = $("#downloadSvgBtn");
+
+    if (qrText) qrText.oninput = renderQR;
+    if (fgColor) fgColor.oninput = function() { if (fgColorVal) fgColorVal.textContent = fgColor.value; renderQR(); };
+    if (bgColor) bgColor.oninput = function() { if (bgColorVal) bgColorVal.textContent = bgColor.value; renderQR(); };
+    if (qrSize) qrSize.oninput = function() { if (sizeVal) sizeVal.textContent = qrSize.value; renderQR(); };
+
+    if (logoInput) {
+      logoInput.onchange = function() {
+        var file = logoInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onload = function() {
+            logoImage = img;
+            if (removeLogoBtn) removeLogoBtn.hidden = false;
+            renderQR();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
       };
-      reader.readAsDataURL(file);
-    };
-    removeLogoBtn.onclick = function() { logoImage = null; logoInput.value = ""; removeLogoBtn.hidden = true; renderQR(); };
-    downloadPngBtn.onclick = downloadPNG;
-    downloadSvgBtn.onclick = downloadSVG;
+    }
+
+    if (removeLogoBtn) {
+      removeLogoBtn.onclick = function() {
+        logoImage = null;
+        if (logoInput) logoInput.value = "";
+        removeLogoBtn.hidden = true;
+        renderQR();
+      };
+    }
+
+    if (downloadPngBtn) downloadPngBtn.onclick = downloadPNG;
+    if (downloadSvgBtn) downloadSvgBtn.onclick = downloadSVG;
+
     renderQR();
   }
+
   function renderQR() {
-    var text = (qrText.value || "").trim();
-    if (!text) text = "https" + chr(58) + chr(47) + chr(47) + "herr-leeser.de";
-    var size = parseInt(qrSize.value, 10) || 300;
-    qrCanvas.width = size; qrCanvas.height = size;
+    if (!qrCanvas) return;
+    var text = (qrText && qrText.value || "").trim();
+    if (!text) text = "https://herr-leeser.de";
+    var size = parseInt(qrSize && qrSize.value, 10) || 300;
+    qrCanvas.width = size;
+    qrCanvas.height = size;
     var ctx = qrCanvas.getContext("2d");
-    ctx.fillStyle = bgColor.value;
+    if (!ctx) return;
+
+    var bg = bgColor ? bgColor.value : "#ffffff";
+    var fg = fgColor ? fgColor.value : "#0f172a";
+
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
+
     try {
+      if (typeof qrcode !== "function") return;
       var ecl = logoImage ? "H" : "M";
       var qr = qrcode(0, ecl);
-      qr.addData(text); qr.make();
+      qr.addData(text);
+      qr.make();
       var count = qr.getModuleCount();
       var cellSize = size / count;
-      ctx.fillStyle = fgColor.value;
+      ctx.fillStyle = fg;
+
       for (var r = 0; r < count; r++) {
         for (var c = 0; c < count; c++) {
           if (qr.isDark(r, c)) {
@@ -58,66 +92,94 @@
           }
         }
       }
+
       if (logoImage) {
         var logoSize = size * 0.22;
         var logoX = (size - logoSize) / 2;
         var logoY = (size - logoSize) / 2;
         var pad = logoSize * 0.15;
-        ctx.fillStyle = bgColor.value;
+        ctx.fillStyle = bg;
         ctx.beginPath();
-        if (ctx.roundRect) { ctx.roundRect(logoX - pad, logoY - pad, logoSize + pad * 2, logoSize + pad * 2, 8); }
-        else { ctx.rect(logoX - pad, logoY - pad, logoSize + pad * 2, logoSize + pad * 2); }
+        if (ctx.roundRect) {
+          ctx.roundRect(logoX - pad, logoY - pad, logoSize + pad * 2, logoSize + pad * 2, 8);
+        } else {
+          ctx.rect(logoX - pad, logoY - pad, logoSize + pad * 2, logoSize + pad * 2);
+        }
         ctx.fill();
         ctx.drawImage(logoImage, logoX, logoY, logoSize, logoSize);
       }
-    } catch(err) { console.error("QR Generation error:", err); }
+    } catch(err) {
+      console.error("QR Generation error:", err);
+    }
   }
+
   function downloadPNG() {
+    if (!qrCanvas) return;
     var link = document.createElement("a");
     link.download = "qr-code.png";
     link.href = qrCanvas.toDataURL("image/png");
-    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
+
   function downloadSVG() {
-    var text = (qrText.value || "").trim() || ("https" + chr(58) + chr(47) + chr(47) + "herr-leeser.de");
-    var size = parseInt(qrSize.value, 10) || 300;
+    var text = (qrText && qrText.value || "").trim() || "https://herr-leeser.de";
+    var size = parseInt(qrSize && qrSize.value, 10) || 300;
+    var bg = bgColor ? bgColor.value : "#ffffff";
+    var fg = fgColor ? fgColor.value : "#0f172a";
+
     try {
+      if (typeof qrcode !== "function") return;
       var ecl = logoImage ? "H" : "M";
       var qr = qrcode(0, ecl);
-      qr.addData(text); qr.make();
+      qr.addData(text);
+      qr.make();
       var count = qr.getModuleCount();
       var cellSize = (size / count).toFixed(2);
-      var openTag = O + "svg xmlns=\"" + S_NS + "\" width=\"" + size + "\" height=\"" + size + "\" viewBox=\"0 0 " + size + " " + size + "\"" + C;
-      var closeTag = O + "/svg" + C;
+      var svgNS = "http://www.w3.org/2000/svg";
+
       var svgParts = [
-        openTag,
-        O + "rect width=\"100%\" height=\"100%\" fill=\"" + bgColor.value + "\"/" + C
+        '<svg xmlns="' + svgNS + '" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">',
+        '<rect width="100%" height="100%" fill="' + bg + '"/>'
       ];
+
       for (var r = 0; r < count; r++) {
         for (var c = 0; c < count; c++) {
           if (qr.isDark(r, c)) {
             var x = (c * size / count).toFixed(2);
             var y = (r * size / count).toFixed(2);
-            svgParts.push(O + "rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + cellSize + "\" height=\"" + cellSize + "\" fill=\"" + fgColor.value + "\"/" + C);
+            svgParts.push('<rect x="' + x + '" y="' + y + '" width="' + cellSize + '" height="' + cellSize + '" fill="' + fg + '"/>');
           }
         }
       }
+
       if (logoImage) {
         var logoSize = size * 0.22;
         var logoX = ((size - logoSize) / 2).toFixed(2);
         var logoY = ((size - logoSize) / 2).toFixed(2);
         var pad = logoSize * 0.15;
-        svgParts.push(O + "rect x=\"" + (logoX - pad).toFixed(2) + "\" y=\"" + (logoY - pad).toFixed(2) + "\" width=\"" + (logoSize + pad*2).toFixed(2) + "\" height=\"" + (logoSize + pad*2).toFixed(2) + "\" rx=\"8\" fill=\"" + bgColor.value + "\"/" + C);
-        svgParts.push(O + "image href=\"" + logoImage.src + "\" x=\"" + logoX + "\" y=\"" + logoY + "\" width=\"" + logoSize + "\" height=\"" + logoSize + "\"/" + C);
+        svgParts.push('<rect x="' + (logoX - pad).toFixed(2) + '" y="' + (logoY - pad).toFixed(2) + '" width="' + (logoSize + pad * 2).toFixed(2) + '" height="' + (logoSize + pad * 2).toFixed(2) + '" rx="8" fill="' + bg + '"/>');
+        svgParts.push('<image href="' + logoImage.src + '" x="' + logoX + '" y="' + logoY + '" width="' + logoSize + '" height="' + logoSize + '"/>');
       }
-      svgParts.push(closeTag);
+
+      svgParts.push('</svg>');
       var svgBlob = new Blob([svgParts.join("\n")], { type: "image/svg+xml;charset=utf-8" });
       var link = document.createElement("a");
       link.download = "qr-code.svg";
       link.href = URL.createObjectURL(svgBlob);
-      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
       setTimeout(function() { URL.revokeObjectURL(link.href); }, 1000);
-    } catch(err) { alert("SVG-Erzeugung fehlgeschlagen: " + err.message); }
+    } catch(err) {
+      alert("SVG-Erzeugung fehlgeschlagen: " + err.message);
+    }
   }
-  window.addEventListener("DOMContentLoaded", init);
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
