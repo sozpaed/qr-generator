@@ -1,84 +1,16 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob:;">
-    <title>QR-Code Generator</title>
-    <link rel="stylesheet" href="css/style.css?v=2">
-    <script
-        src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"
-        integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz"
-        crossorigin="anonymous"
-        defer></script>
-    <script src="js/app.js?v=2" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR-Code Generator – Unterrichtswerkzeug</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <main class="container">
-        <h1>QR-Code Generator</h1>
-
-        <div class="input-group">
-            <label for="urlInput">Link oder Text eingeben</label>
-            <input type="text" id="urlInput" placeholder="https://www.beispiel.de" autocomplete="off" autofocus>
-        </div>
-
-        <div class="controls">
-            <div class="control-group">
-                <label for="fillColor">Vordergrundfarbe</label>
-                <input type="color" id="fillColor" value="#000000">
-            </div>
-
-            <div class="control-group">
-                <label for="backColor">Hintergrundfarbe</label>
-                <input type="color" id="backColor" value="#ffffff">
-            </div>
-
-            <div class="control-group">
-                <label for="boxSize">PNG-Auflösung: <span id="boxSizeVal">10</span> px/Kästchen</label>
-                <input type="range" id="boxSize" min="5" max="30" value="10">
-            </div>
-
-            <div class="control-group">
-                <label for="errorCorrection">Fehlerkorrektur</label>
-                <select id="errorCorrection">
-                    <option value="L">L – Niedrig (7 %)</option>
-                    <option value="M" selected>M – Mittel (15 %)</option>
-                    <option value="Q">Q – Hoch (25 %)</option>
-                    <option value="H">H – Maximal (30 %)</option>
-                </select>
-                <small id="ecHint" class="hint hidden">Mit Logo automatisch auf H (30 %) gesetzt.</small>
-            </div>
-
-            <div class="control-group full-width">
-                <label for="logoInput">Eigenes Logo (optional, max. 2 MB, PNG/JPG/WebP)</label>
-                <div class="logo-row">
-                    <input type="file" id="logoInput" accept="image/png, image/jpeg, image/webp">
-                    <button type="button" id="clearLogoBtn" class="clear-btn hidden">Entfernen</button>
-                </div>
-                <p id="logoError" class="error-msg hidden" role="alert"></p>
-            </div>
-        </div>
-
-        <div id="contrastWarning" class="warning-box hidden" role="alert"></div>
-
-        <div class="preview" id="previewBox">
-            <p id="statusText" class="status-text" role="status" aria-live="polite">Link eingeben für Live-Vorschau</p>
-            <canvas id="qrCanvas" class="hidden"></canvas>
-        </div>
-
-        <div class="actions">
-            <a id="downloadPngBtn" class="btn disabled" download="qrcode.png" aria-disabled="true">PNG herunterladen</a>
-            <a id="downloadSvgBtn" class="btn btn-secondary disabled" download="qrcode.svg" aria-disabled="true">SVG herunterladen</a>
-        </div>
-
-        <footer class="privacy-note">
-            <p>
-                <strong>Hinweis zur Datenverarbeitung:</strong> Die QR-Code-Erstellung erfolgt vollständig lokal in deinem Browser – eingegebene Links und hochgeladene Logos verlassen dein Gerät nicht. Zur Bereitstellung der Programmbibliothek (<code>qrcode-generator</code>) wird beim Laden der Seite eine Verbindung zum CDN-Dienst <strong>jsDelivr</strong> aufgebaut, wobei technisch bedingt deine IP-Adresse übermittelt wird.
-            </p>
-            <p class="footer-links">
-                <a href="https://github.com/sozpaed/qr-generator#readme" target="_blank" rel="noopener noreferrer">Projektinfos & Kontakt (GitHub)</a>
-            </p>
-        </footer>
-    </main>
+  <header><span class="badge">Informatik &amp; Digitale Werkzeuge</span><h1>📱 QR-Code Generator</h1><p>Erstelle schnell und unkompliziert QR-Codes für Links, Texte und Arbeitsaufträge im Unterricht.</p></header>
+  <main><div class="privacy-banner"><h3>🔒 100 % Datenschutz &amp; Offline-Funktion</h3><p>Alle Eingaben und hochgeladenen Logos werden ausschließlich lokal im Arbeitsspeicher deines Browsers verarbeitet. Es werden keine Daten an Server übertragen.</p></div><div class="generator-grid"><section class="card"><h2>⚙️ QR-Code Konfiguration</h2><div class="form-group"><label for="qrText">Inhalt (URL oder Text)</label><textarea id="qrText" rows="3" placeholder="Inhalt... ">https://herr-leeser.de</textarea></div><div class="options-grid"><div class="form-group"><label for="fgColor">Vordergrundfarbe</label><div class="color-picker-wrapper"><input type="color" id="fgColor" value="#0f172a"><span id="fgColorVal" style="font-size:0.85rem; font-family:monospace;">#0f172a</span></div></div><div class="form-group"><label for="bgColor">Hintergrundfarbe</label><div class="color-picker-wrapper"><input type="color" id="bgColor" value="#ffffff"><span id="bgColorVal" style="font-size:0.85rem; font-family:monospace;">#ffffff</span></div></div></div><div class="form-group"><label for="qrSize">Größe: <span id="sizeVal">300</span> px</label><div class="range-slider"><input type="range" id="qrSize" min="150" max="600" step="10" value="300"></div></div><div class="form-group"><label for="logoInput">Logo in der Mitte einbetten (optional)</label><input type="file" id="logoInput" accept="image/png, image/jpeg, image/svg+xml"><button type="button" id="removeLogoBtn" class="btn btn-outline" style="margin-top:0.5rem; font-size:0.8rem; padding:0.3rem 0.6rem;" hidden>Logo entfernen</button></div></section><section class="card"><h2>👁️ Live-Vorschau</h2><div class="preview-box"><canvas id="qrCanvas" width="300" height="300"></canvas></div><div class="download-buttons"><button type="button" id="downloadPngBtn" class="btn btn-primary">💾 Als PNG-Bild herunterladen</button><button type="button" id="downloadSvgBtn" class="btn btn-secondary">📐 Als SVG-Vektorgrafik herunterladen</button></div></section></div></main>
+  <footer><p>Digitales Unterrichtswerkzeug · Erstellt mit Unterstützung von Gemini Notebook · <a href="https://github.com/sozpaed/qr-generator" target="_blank" rel="noopener">GitHub Repository</a> · MIT-Lizenz</p></footer>
+  <script src="js/qrcode.min.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
