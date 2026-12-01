@@ -47,15 +47,21 @@
       })
       .catch(function() {});
 
-    fetch('contact.json')
-      .then(function(res) { return res.json(); })
-      .then(function(cdata) { applyContactData(cdata); })
-      .catch(function() {
-        fetch('contact.example.json')
-          .then(function(res) { return res.json(); })
-          .then(function(cdata) { applyContactData(cdata); })
-          .catch(function() {});
+    function tryFetchContact(url, nextFn) {
+      fetch(url)
+        .then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function(cdata) { applyContactData(cdata); })
+        .catch(function() { if (nextFn) nextFn(); });
+    }
+    // 1. Try local contact.json, 2. Try root /contact.json, 3. Fallback to local contact.example.json
+    tryFetchContact('contact.json', function() {
+      tryFetchContact('/contact.json', function() {
+        tryFetchContact('contact.example.json', null);
       });
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function() {
