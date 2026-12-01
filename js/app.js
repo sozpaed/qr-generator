@@ -62,7 +62,7 @@
   function renderQR() {
     if (!qrCanvas) return;
     var text = (qrText && qrText.value || "").trim();
-    if (!text) text = "https://herr-leeser.de";
+    if (!text) text = "https://deine-domain.de";
     var size = parseInt(qrSize && qrSize.value, 10) || 300;
     qrCanvas.width = size;
     qrCanvas.height = size;
@@ -124,7 +124,7 @@
   }
 
   function downloadSVG() {
-    var text = (qrText && qrText.value || "").trim() || "https://herr-leeser.de";
+    var text = (qrText && qrText.value || "").trim() || "https://deine-domain.de";
     var size = parseInt(qrSize && qrSize.value, 10) || 300;
     var bg = bgColor ? bgColor.value : "#ffffff";
     var fg = fgColor ? fgColor.value : "#0f172a";
@@ -182,4 +182,35 @@
   } else {
     init();
   }
+})();
+
+
+// Contact Info Dynamic Loading
+(function() {
+  function loadContactInfo() {
+    fetch('contact.json')
+      .then(function(res) { if (!res.ok) throw new Error('no contact.json'); return res.json(); })
+      .then(function(data) { applyContact(data); })
+      .catch(function() {
+        fetch('contact.example.json')
+          .then(function(res) { return res.json(); })
+          .then(function(data) { applyContact(data); })
+          .catch(function() {});
+      });
+  }
+
+  function applyContact(data) {
+    if (!data) return;
+    if (data.domain) {
+      var qrText = document.getElementById('qrText');
+      if (qrText && (qrText.value === 'https://deine-domain.de' || !qrText.value)) {
+        qrText.value = data.domain;
+      }
+    }
+    if (data.author) {
+      document.querySelectorAll('[data-contact="author"]').forEach(function(el) { el.textContent = data.author; });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadContactInfo);
 })();
