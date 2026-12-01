@@ -1,0 +1,9 @@
+{
+  "app_name": "QR-Generator",
+  "app_title": "Unterrichtswerkzeug: QR-Code Generator",
+  "version": "5.0",
+  "author": "Vorname Nachname",
+  "email": "kontakt@deine-domain.de",
+  "home_url": "/index.html",
+  "home_url_relative": "../../index.html"
+}
