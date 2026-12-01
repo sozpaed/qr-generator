@@ -1,10 +1,10 @@
 /*
-  app.js – Steuerung & QR-Code-Generierung v6
+  app.js – Steuerung & QR-Code-Generierung v9
 */
 (function() {
   'use strict';
 
-  function  { return document.querySelector(s); }
+  function getEl(s) { return document.querySelector(s); }
 
   var qrText, fgColor, bgColor, qrSize, logoInput, removeLogoBtn, qrCanvas;
   var fgColorVal, bgColorVal, sizeVal, downloadPngBtn, downloadSvgBtn;
@@ -69,7 +69,6 @@
     });
   }
 
-  
   function fixLegalLinks() {
     var isFile = window.location.protocol === 'file:';
     var rootRel = '../../';
@@ -80,18 +79,20 @@
 
   function init() {
     fixLegalLinks();
-    qrText = ;
-    fgColor = ;
-    bgColor = ;
-    qrSize = ;
-    logoInput = ;
-    removeLogoBtn = ;
-    qrCanvas = ;
-    fgColorVal = ;
-    bgColorVal = ;
-    sizeVal = ;
-    downloadPngBtn = ;
-    downloadSvgBtn = ;
+    loadConfigs();
+
+    qrText = getEl('#qrText');
+    fgColor = getEl('#fgColor');
+    bgColor = getEl('#bgColor');
+    qrSize = getEl('#qrSize');
+    logoInput = getEl('#logoInput');
+    removeLogoBtn = getEl('#removeLogoBtn');
+    qrCanvas = getEl('#qrCanvas');
+    fgColorVal = getEl('#fgColorVal');
+    bgColorVal = getEl('#bgColorVal');
+    sizeVal = getEl('#sizeVal');
+    downloadPngBtn = getEl('#downloadPngBtn');
+    downloadSvgBtn = getEl('#downloadSvgBtn');
 
     if (qrText) qrText.oninput = renderQR;
     if (fgColor) fgColor.oninput = function() { if (fgColorVal) fgColorVal.textContent = fgColor.value; renderQR(); };
@@ -119,7 +120,7 @@
     if (removeLogoBtn) {
       removeLogoBtn.onclick = function() {
         logoImage = null;
-        if (logoInput) logoInput.value = "";
+        if (logoInput) logoInput.value = '';
         removeLogoBtn.hidden = true;
         renderQR();
       };
@@ -128,29 +129,28 @@
     if (downloadPngBtn) downloadPngBtn.onclick = downloadPNG;
     if (downloadSvgBtn) downloadSvgBtn.onclick = downloadSVG;
 
-    loadConfigs();
     renderQR();
   }
 
   function renderQR() {
     if (!qrCanvas) return;
-    var text = (qrText && qrText.value || "").trim();
-    if (!text) text = "https://deine-domain.de";
+    var text = (qrText && qrText.value || '').trim();
+    if (!text) text = 'https://deine-domain.de';
     var size = parseInt(qrSize && qrSize.value, 10) || 300;
     qrCanvas.width = size;
     qrCanvas.height = size;
-    var ctx = qrCanvas.getContext("2d");
+    var ctx = qrCanvas.getContext('2d');
     if (!ctx) return;
 
-    var bg = bgColor ? bgColor.value : "#ffffff";
-    var fg = fgColor ? fgColor.value : "#0f172a";
+    var bg = bgColor ? bgColor.value : '#ffffff';
+    var fg = fgColor ? fgColor.value : '#0f172a';
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
     try {
-      if (typeof qrcode !== "function") return;
-      var ecl = logoImage ? "H" : "M";
+      if (typeof qrcode !== 'function') return;
+      var ecl = logoImage ? 'H' : 'M';
       var qr = qrcode(0, ecl);
       qr.addData(text);
       qr.make();
@@ -182,35 +182,35 @@
         ctx.drawImage(logoImage, logoX, logoY, logoSize, logoSize);
       }
     } catch(err) {
-      console.error("QR Generation error:", err);
+      console.error('QR Generation error:', err);
     }
   }
 
   function downloadPNG() {
     if (!qrCanvas) return;
-    var link = document.createElement("a");
-    link.download = "qr-code.png";
-    link.href = qrCanvas.toDataURL("image/png");
+    var link = document.createElement('a');
+    link.download = 'qr-code.png';
+    link.href = qrCanvas.toDataURL('image/png');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   }
 
   function downloadSVG() {
-    var text = (qrText && qrText.value || "").trim() || "https://deine-domain.de";
+    var text = (qrText && qrText.value || '').trim() || 'https://deine-domain.de';
     var size = parseInt(qrSize && qrSize.value, 10) || 300;
-    var bg = bgColor ? bgColor.value : "#ffffff";
-    var fg = fgColor ? fgColor.value : "#0f172a";
+    var bg = bgColor ? bgColor.value : '#ffffff';
+    var fg = fgColor ? fgColor.value : '#0f172a';
 
     try {
-      if (typeof qrcode !== "function") return;
-      var ecl = logoImage ? "H" : "M";
+      if (typeof qrcode !== 'function') return;
+      var ecl = logoImage ? 'H' : 'M';
       var qr = qrcode(0, ecl);
       qr.addData(text);
       qr.make();
       var count = qr.getModuleCount();
       var cellSize = (size / count).toFixed(2);
-      var svgNS = "http://www.w3.org/2000/svg";
+      var svgNS = 'http://www.w3.org/2000/svg';
 
       var svgParts = [
         '<svg xmlns="' + svgNS + '" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">',
@@ -237,22 +237,22 @@
       }
 
       svgParts.push('</svg>');
-      var svgBlob = new Blob([svgParts.join("
-")], { type: "image/svg+xml;charset=utf-8" });
-      var link = document.createElement("a");
-      link.download = "qr-code.svg";
+      var svgBlob = new Blob([svgParts.join('
+')], { type: 'image/svg+xml;charset=utf-8' });
+      var link = document.createElement('a');
+      link.download = 'qr-code.svg';
       link.href = URL.createObjectURL(svgBlob);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       setTimeout(function() { URL.revokeObjectURL(link.href); }, 1000);
     } catch(err) {
-      alert("SVG-Erzeugung fehlgeschlagen: " + err.message);
+      alert('SVG-Erzeugung fehlgeschlagen: ' + err.message);
     }
   }
 
-  if (document.readyState === "loading") {
-    window.addEventListener("DOMContentLoaded", init);
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }
