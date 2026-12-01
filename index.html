@@ -16,13 +16,12 @@
     <p>Erstelle schnell und unkompliziert QR-Codes für Links, Texte und Arbeitsaufträge im Unterricht.</p>
   </header>
   <main><div class="privacy-banner"><h3>🔒 100 % Datenschutz &amp; Offline-Funktion</h3><p>Alle Eingaben und hochgeladenen Logos werden ausschließlich lokal im Arbeitsspeicher deines Browsers verarbeitet. Es werden keine Daten an Server übertragen.</p></div><div class="generator-grid"><section class="card"><h2>⚙️ QR-Code Konfiguration</h2><div class="form-group"><label for="qrText">Inhalt (URL oder Text)</label><textarea id="qrText" rows="3" placeholder="Inhalt... ">https://deine-domain.de</textarea></div><div class="options-grid"><div class="form-group"><label for="fgColor">Vordergrundfarbe</label><div class="color-picker-wrapper"><input type="color" id="fgColor" value="#0f172a"><span id="fgColorVal" style="font-size:0.85rem; font-family:monospace;">#0f172a</span></div></div><div class="form-group"><label for="bgColor">Hintergrundfarbe</label><div class="color-picker-wrapper"><input type="color" id="bgColor" value="#ffffff"><span id="bgColorVal" style="font-size:0.85rem; font-family:monospace;">#ffffff</span></div></div></div><div class="form-group"><label for="qrSize">Größe: <span id="sizeVal">300</span> px</label><div class="range-slider"><input type="range" id="qrSize" min="150" max="600" step="10" value="300"></div></div><div class="form-group"><label for="logoInput">Logo in der Mitte einbetten (optional)</label><input type="file" id="logoInput" accept="image/png, image/jpeg, image/svg+xml"><button type="button" id="removeLogoBtn" class="btn btn-outline" style="margin-top:0.5rem; font-size:0.8rem; padding:0.3rem 0.6rem;" hidden>Logo entfernen</button></div></section><section class="card"><h2>👁️ Live-Vorschau</h2><div class="preview-box"><canvas id="qrCanvas" width="300" height="300"></canvas></div><div class="download-buttons"><button type="button" id="downloadPngBtn" class="btn btn-primary">💾 Als PNG-Bild herunterladen</button><button type="button" id="downloadSvgBtn" class="btn btn-secondary">📐 Als SVG-Vektorgrafik herunterladen</button></div></section></div></main>
-  <footer>
+    <footer>
     <p>
-      Digitales Unterrichtswerkzeug · Erstellt mit Unterstützung von Gemini Notebook · 
-      <a href="../../index.html#impressum">Impressum</a> · 
-      <a href="../../index.html#datenschutz">Datenschutzerklärung</a> · 
-      <a href="https://github.com/sozpaed/qr-generator" target="_blank" rel="noopener">GitHub Repository</a> · 
-      MIT-Lizenz
+      Digitales Unterrichtswerkzeug · Erstellt mit Unterstützung von Gemini Notebook · &copy; <span class="dynamic-author">Vorname Nachname</span><br>
+      <a href="/impressum.html" class="legal-link-impressum">⚖️ Impressum</a> · 
+      <a href="/datenschutz.html" class="legal-link-datenschutz">🔒 Datenschutzerklärung</a> · 
+      <a href="/LICENSE.md" class="legal-link-license" target="_blank">📜 MIT-Lizenz</a>
     </p>
   </footer>
   <script src="js/qrcode.min.js"></script>
