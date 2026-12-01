@@ -237,8 +237,7 @@
       }
 
       svgParts.push('</svg>');
-      var svgBlob = new Blob([svgParts.join('
-')], { type: 'image/svg+xml;charset=utf-8' });
+      var svgBlob = new Blob([svgParts.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
       var link = document.createElement('a');
       link.download = 'qr-code.svg';
       link.href = URL.createObjectURL(svgBlob);
